@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Packing list</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧳%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#eef2f4;--fg:#14212b;--mut:#5d6d79;--card:#fff;--line:#d3dde3;--acc:#1f5f8b;--bad:#c2412d;--ok:#2d7a4f}
+@media(prefers-color-scheme:dark){:root{--bg:#10181e;--fg:#e8eef2;--mut:#93a4b0;--card:#18232b;--line:#2b3b46;--acc:#6fb3e0;--bad:#f0806d;--ok:#6fcf9b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 72px}
+h1{font-size:1.6rem;margin:0 0 14px;letter-spacing:-.02em}
+h2{font-size:.95rem;margin:28px 0 4px;color:var(--mut);font-weight:600}
+h3{font-size:1.02rem;margin:18px 0 4px;display:flex;justify-content:space-between;align-items:baseline}
+h3 small{color:var(--mut);font-weight:400}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.row{display:flex;gap:10px;margin-top:10px}
+.row>*{flex:1;min-width:0}
+label.f{display:block;font-size:.85rem;color:var(--mut)}
+input[type=text],input[type=number],select{width:100%;margin-top:3px;padding:10px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.sw{display:flex;align-items:center;gap:8px;margin-top:12px}
+.sw input{width:20px;height:20px;accent-color:var(--acc)}
+#sum{margin:12px 2px 0;font-size:.9rem;color:var(--mut)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .25s}
+.scale{margin-top:12px}
+.scale b{font-size:1.5rem;letter-spacing:-.02em}
+.scale.over b,.scale.over .msg{color:var(--bad)}
+.scale.over .bar i{background:var(--bad)}
+.msg{font-size:.9rem;color:var(--mut)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+li label{flex:1;display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+li input{width:22px;height:22px;margin:0;accent-color:var(--ok);flex:none}
+li.d span:first-child{color:var(--mut);text-decoration:line-through}
+li em{font-style:normal;font-size:.78rem;color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:0 5px;margin-left:4px}
+.w{font-size:.82rem;color:var(--mut);white-space:nowrap}
+li button{border:0;background:none;color:var(--mut);font-size:1.2rem;padding:2px 8px;cursor:pointer}
+.btns{display:flex;gap:16px;margin-top:22px;flex-wrap:wrap}
+.btns button,.add button{font:inherit;color:var(--acc);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input:first-child{flex:3}.add input:nth-child(2){flex:1}
+.add button{background:var(--acc);color:var(--card);text-decoration:none;border-radius:6px;padding:0 14px}
+.tips li{display:block;border:0;padding:4px 0;font-size:.92rem}
+.hide{display:none!important}
+.scale:first-child{margin-top:0}
+li .tag{font-size:.75rem;color:var(--acc);border:1px solid var(--line);border-radius:10px;padding:1px 8px;margin:0;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>🧳 Packing list</h1>
+
+<div class="panel">
+  <label class="f">Country
+    <input id="country" type="text" list="cl" placeholder="e.g. Japan" autocomplete="off">
+    <datalist id="cl"></datalist>
+  </label>
+  <div class="row">
+    <label class="f">Days away <input id="days" type="number" min="1" max="365" inputmode="numeric"></label>
+    <label class="f">Month of travel
+      <select id="month">
+        <option value="">Not sure</option>
+        <option value="0">January</option><option value="1">February</option><option value="2">March</option>
+        <option value="3">April</option><option value="4">May</option><option value="5">June</option>
+        <option value="6">July</option><option value="7">August</option><option value="8">September</option>
+        <option value="9">October</option><option value="10">November</option><option value="11">December</option>
+      </select>
+    </label>
+  </div>
+  <div class="row">
+    <label class="f">Weather
+      <select id="climate">
+        <option value="auto">Auto (from country and month)</option>
+        <option value="h">Hot &amp; dry</option>
+        <option value="t">Tropical &amp; wet</option>
+        <option value="w">Warm summer</option>
+        <option value="m">Mild</option>
+        <option value="c">Cold</option>
+      </select>
+    </label>
+  </div>
+  <div class="row">
+    <label class="f">Luggage
+      <select id="mode">
+        <option value="check">Checked suitcase + cabin bag</option>
+        <option value="carry">Carry-on only</option>
+      </select>
+    </label>
+  </div>
+  <div class="row">
+    <label class="f">Cabin bag (g) <input id="bag" type="number" min="0" step="50" inputmode="numeric"></label>
+    <label class="f" id="suitw">Suitcase (g) <input id="suit" type="number" min="0" step="100" inputmode="numeric"></label>
+    <label class="f" id="limw">Allowance (kg) <input id="limit" type="number" min="1" inputmode="numeric"></label>
+  </div>
+</div>
+<p id="sum"></p>
+
+<div class="panel" id="scale"></div>
+
+<div style="margin-top:12px">
+  <div class="msg"><span id="prog"></span> packed</div>
+  <div class="bar"><i id="pbar"></i></div>
+</div>
+
+<div id="list"></div>
+
+<form class="add" id="addf">
+  <input id="an" type="text" placeholder="Add your own item" aria-label="Item name">
+  <input id="ag" type="number" min="0" placeholder="grams" inputmode="numeric" aria-label="Weight in grams">
+  <button>Add</button>
+</form>
+
+<div class="btns">
+  <button id="untick">Untick all</button>
+  <button id="restore" class="hide"></button>
+</div>
+
+<div id="tips" class="panel" style="margin-top:24px">
+  <b>Rules of thumb</b>
+  <ul class="tips" id="tc">
+    <li>Liquids: 100 ml containers or smaller, all in one clear 1 L bag.</li>
+    <li>Power banks and spare lithium batteries go in the cabin, never checked.</li>
+    <li>No knives, scissors or multi-tools. Cartridge razors are fine.</li>
+    <li>Take an empty water bottle through security, fill it after.</li>
+    <li>Wear the heaviest things (jacket, boots, jeans) on the flight.</li>
+    <li>Many airlines weigh bags at 7 kg or less, and some budget airlines allow only one item. Check yours.</li>
+  </ul>
+  <ul class="tips" id="tk">
+    <li>Cabin bag: passport, cards, meds, electronics and one spare outfit, in case your suitcase is delayed.</li>
+    <li>Power banks and spare lithium batteries never go in the suitcase.</li>
+    <li>Liquids in the cabin bag are 100 ml or less in one clear bag. Full-size bottles go in the suitcase.</li>
+    <li>Blades, scissors and tools go in the suitcase only.</li>
+    <li>Tap an item’s “cabin” or “checked” label to move it to the other bag.</li>
+    <li>Allowances vary by airline and fare (often 20 to 23 kg, and some fares include none). Check yours.</li>
+    <li>Leave a little room for things you buy.</li>
+  </ul>
+</div>
+</main>
+
+<script>
+const KEY="packlist.v1";
+const DB={};
+"Japan|A/B|m;South Korea|C/F|m;China|A/C/I|m;Hong Kong|G|t;Taiwan|A/B|t;Thailand|A/B/C|t;Vietnam|A/C|t;Cambodia|A/C/G|t;Laos|A/B/C/E/F|t;Indonesia|C/F|t;Bali|C/F|t;Malaysia|G|t;Singapore|G|t;Philippines|A/B/C|t;India|C/D/M|h;Nepal|C/D/M|c;Sri Lanka|D/G/M|t;Maldives|D/G|t;Pakistan|C/D/G|h;Bangladesh|C/D/G/K|t;Myanmar|A/C/D/G|t;UAE|G|h;United Arab Emirates|G|h;Qatar|D/G|h;Saudi Arabia|G|h;Oman|G|h;Turkey|C/F|m;Israel|C/H|h;Jordan|C/F/G|h;Egypt|C/F|h;Morocco|C/E|h;Tunisia|C/E|h;Kenya|G|m;Tanzania|D/G|t;Ethiopia|C/F|m;Ghana|D/G|t;Nigeria|D/G|t;Senegal|C/D/E/K|h;South Africa|C/D/M/N|m;Namibia|D/M|h;Botswana|D/G|h;UK|G|m;United Kingdom|G|m;England|G|m;Scotland|G|m;Ireland|G|m;France|C/E|m;Spain|C/F|m;Portugal|C/F|m;Italy|C/F/L|m;Germany|C/F|m;Netherlands|C/F|m;Belgium|C/E|m;Switzerland|C/J|m;Austria|C/F|m;Greece|C/F|m;Croatia|C/F|m;Czech Republic|C/E|m;Czechia|C/E|m;Poland|C/E|m;Hungary|C/F|m;Estonia|C/F|c;Denmark|C/E/F/K|c;Sweden|C/F|c;Norway|C/F|c;Finland|C/F|c;Iceland|C/F|c;Russia|C/F|c;Mongolia|C/E|c;Georgia|C/F|m;Kazakhstan|C/F|c;Uzbekistan|C/I|h;USA|A/B|m;United States|A/B|m;Canada|A/B|c;Mexico|A/B|h;Costa Rica|A/B|t;Panama|A/B|t;Colombia|A/B|t;Peru|A/B/C|m;Ecuador|A/B|m;Brazil|C/N|t;Argentina|C/I|m;Chile|C/L|m;Bolivia|A/C|c;Cuba|A/B/C/L|t;Jamaica|A/B|t;Dominican Republic|A/B|t;Australia|I|m;New Zealand|I|m;Fiji|I|t"
+.split(";").forEach(s=>{const[n,p,c]=s.split("|");DB[n.toLowerCase()]={n,p,c}});
+const MODEST="thailand cambodia laos myanmar indonesia bali india nepal sri lanka uae united arab emirates qatar saudi arabia oman jordan egypt morocco tunisia turkey pakistan bangladesh malaysia maldives uzbekistan italy greece georgia israel";
+const CL={h:"Hot & dry",t:"Tropical & wet",w:"Warm",m:"Mild",c:"Cold"};
+const MON="January February March April May June July August September October November December".split(" ");
+const SOUTH="australia|new zealand|south africa|namibia|botswana|argentina|chile|bolivia|brazil|fiji|peru".split("|");
+const CAB=new Set("passport visa ins book cards cash phone pbank plug hp sim maps meds fa san glasses bottle pen ear tote zip spare".split(" "));
+const CORE=["Documents & money","Tech","Toiletries","Health","Clothes","Essentials"];
+const TRIP=["Weather gear","Destination","Before you leave","Luggage checks","My extras"];
+
+const def={country:"",days:7,month:"",climate:"auto",mode:"check",bag:900,suit:3500,limit:23,move:{},done:{},hide:{},custom:[]};
+let S;
+try{S={...def,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){S={...def}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=g=>g>=1000?(g/1000).toFixed(2)+" kg":Math.round(g)+" g";
+const $=id=>document.getElementById(id);
+
+function resolve(){
+  const key=S.country.trim().toLowerCase(),rec=DB[key];
+  let cl=S.climate;
+  if(cl==="auto"){
+    cl=rec?rec.c:"m";
+    if(S.month!==""&&(cl==="m"||cl==="c")){
+      let m=+S.month;if(SOUTH.includes(key))m=(m+6)%12;
+      const summer=m>=5&&m<=7,winter=m===11||m<=1;
+      if(cl==="m"){cl=summer?"w":winter?"c":"m"}
+      else if(summer){cl="m"}
+    }
+  }
+  return {rec,cl};
+}
+
+function build(){
+  const d=Math.max(1,Math.floor(+S.days)||1),k=S.mode==="carry",{rec,cl}=resolve();
+  const cn=S.country.trim()||"your destination";
+  const L=[],add=(id,cat,name,w,o)=>L.push({id,cat,name,w:w||0,...o});
+  const lq=k?" (100 ml or less)":"",u=Math.min(d+1,k?7:12),t=Math.min(Math.max(2,Math.ceil(d*.8)),k?5:10),b=d<=2?1:Math.min(Math.ceil(d/4)+1,k?3:5);
+
+  add("passport","Documents & money","Passport (valid 6+ months)",40);
+  add("visa","Documents & money",`Visa or entry approval for ${esc(cn)}`);
+  add("ins","Documents & money","Travel insurance details (saved offline)");
+  add("book","Documents & money","Flight and accommodation confirmations (offline copies)");
+  add("cards","Documents & money","Two bank cards and a small wallet",60);
+  add("cash","Documents & money","Local cash for arrival, plus a small USD/EUR backup",20);
+
+  add("phone","Tech","Phone, charger and cable",200);
+  add("pbank","Tech","Power bank (cabin bag only)",300);
+  add("plug","Tech",rec?`Plug adapter, type ${rec.p}`:"Universal plug adapter (check your country’s plug type)",90);
+  add("hp","Tech","Headphones",150);
+  add("sim","Tech",`eSIM or local SIM for ${esc(cn)}`);
+  add("maps","Tech","Offline maps and translation app downloaded");
+
+  add("zip","Toiletries","Clear 1 L zip bag for liquids in the cabin",15);
+  add("tb","Toiletries","Toothbrush and toothpaste",80);
+  add("deo","Toiletries","Deodorant",50);
+  add("sham","Toiletries",k?"Shampoo and soap bars, or bottles of 100 ml or less":"Shampoo and body wash",k?100:250);
+  add("razor","Toiletries","Razor",30);
+  add("comb","Toiletries","Comb or hairbrush",40);
+
+  add("meds","Health","Prescription meds in original packaging, plus a doctor’s note",100);
+  add("fa","Health","Mini first-aid: plasters, painkillers, antihistamine, antidiarrhoeal",120);
+  add("san","Health","Hand sanitiser (100 ml or less)",100);
+  add("glasses","Health","Glasses or contact lenses, plus a spare pair",60);
+
+  add("und","Clothes",`Underwear ×${u}`,55*u);
+  add("soc","Clothes",`Socks ×${u}`,45*u);
+  add("top","Clothes",`T-shirts and tops ×${t}`,150*t);
+  add("bot","Clothes",`Trousers or shorts ×${b}`,380*b);
+  add("sleep","Clothes","Sleepwear",200);
+  add("shoes","Clothes","Walking shoes",0,{worn:1});
+  add("shoes2","Clothes",k?"Light sandals or a second pair":"Second pair of shoes or sandals",k?300:700);
+
+  add("bottle","Essentials","Empty reusable water bottle",150);
+  add("pen","Essentials","Pen (for arrival cards)",15);
+  add("ear","Essentials","Earplugs and eye mask",40);
+  add("tote","Essentials","Foldable daypack or tote",100);
+  add("lbag","Essentials","Bag for dirty laundry",20);
+  if(!k)add("spare","Essentials","Spare outfit and toothbrush in the cabin bag, in case your suitcase is delayed",450);
+
+  if(cl==="h"||cl==="t"||cl==="w"){
+    add("sun","Weather gear","Sunscreen"+lq,100);
+    add("sung","Weather gear","Sunglasses",40);
+    add("hat","Weather gear","Sun hat",80);
+    add("swim","Weather gear","Swimwear",120);
+    add("ls","Weather gear","Light long-sleeve layer (sun and air-con)",180);
+  }
+  if(cl==="w")add("rain","Weather gear","Packable rain jacket",300);
+  if(cl==="t"){
+    add("bug","Weather gear","Insect repellent"+lq,100);
+    add("rain","Weather gear","Light rain jacket",250);
+  }
+  if(cl==="m"){
+    add("rain","Weather gear","Packable rain jacket",300);
+    add("fleece","Weather gear","Fleece or light sweater",350);
+    add("sung","Weather gear","Sunglasses",40);
+  }
+  if(cl==="c"){
+    add("coat","Weather gear","Insulated jacket",0,{worn:1});
+    add("therm","Weather gear","Thermal base layers ×2",400);
+    add("wool","Weather gear","Beanie, gloves and scarf",250);
+    add("wsoc","Weather gear","Warm socks ×2",200);
+    add("fleece","Weather gear","Warm sweater or fleece",450);
+    add("balm","Weather gear","Lip balm and moisturiser",60);
+  }
+
+  add("entry","Destination",`Check ${esc(cn)} entry rules (arrival card, customs limits)`);
+  if(cl==="h"||cl==="t")add("vax","Destination",`Check vaccines and health advice for ${esc(cn)}`);
+  if(MODEST.includes(S.country.trim().toLowerCase())&&S.country.trim())add("modest","Destination","Scarf or sarong, plus covering clothes for temples, mosques or churches",150);
+  if(d>=8){add("wash","Destination","Travel laundry detergent sheets and a clothesline",40);add("laundry","Destination","Plan laundry stops (hotel service or laundromat)")}
+  if(d>=15)add("stay","Destination",`Check maximum stay and visa length for ${esc(cn)}`);
+
+  add("ci","Before you leave","Check in online and save boarding passes");
+  if(d>=4){add("bank","Before you leave","Tell your bank and card issuers you’re travelling");add("share","Before you leave","Share your itinerary with someone at home")}
+  if(d>=7){add("mail","Before you leave","Hold mail and arrange house and plant care");add("fridge","Before you leave","Empty bins and fridge, unplug devices")}
+
+  if(k){
+    add("weigh","Luggage checks","Weigh the packed bag at home (7 kg or less)");
+    add("liq","Luggage checks","Liquids are 100 ml or less, all in one clear bag");
+    add("wear","Luggage checks","Wear the heaviest items on the flight");
+    add("blade","Luggage checks","No blades, scissors or multi-tools in the cabin bag");
+  }else{
+    add("weigh","Luggage checks",`Weigh the suitcase at home (under ${+S.limit||23} kg)`);
+    add("weigh2","Luggage checks","Weigh the cabin bag (7 kg or less)");
+    add("tag","Luggage checks","Luggage tag on the suitcase, plus your contact details inside");
+    add("photo","Luggage checks","Photo of the suitcase saved, for lost-luggage claims");
+    add("liq","Luggage checks","Liquids in the cabin bag are 100 ml or less, in one clear bag");
+    add("blade","Luggage checks","Blades and tools go in the suitcase, not the cabin bag");
+    add("room","Luggage checks","Leave a little room for things you buy");
+  }
+  S.custom.forEach(c=>add(c.id,"My extras",esc(c.name),c.w));
+  L.forEach(i=>{i.bag=k?"cabin":(S.move[i.id]||(CAB.has(i.id)?"cabin":"checked"))});
+  return L;
+}
+
+function render(){
+  const L=build().filter(i=>!S.hide[i.id]),k=S.mode==="carry";
+  const {rec,cl}=resolve();
+  const d=Math.max(1,Math.floor(+S.days)||1);
+  $("sum").textContent=`${d} ${d===1?"day":"days"} in ${S.country.trim()||"…"}${S.month!==""?" ("+MON[+S.month]+")":""} · ${CL[cl]}`+(S.country.trim()&&!rec?" · country not in my list, so check the plug type yourself":"");
+
+  const li=i=>`<li class="${S.done[i.id]?"d":""}"><label><input type="checkbox" data-k="${i.id}" ${S.done[i.id]?"checked":""}><span>${i.name}${i.worn?" <em>wear it</em>":""}</span></label><span class="w">${!i.worn&&i.w?fmt(i.w):""}</span>${!k&&!i.worn&&i.w?`<button class="tag" data-m="${i.id}" data-b="${i.bag}">${i.bag}</button>`:""}<button data-x="${i.id}" aria-label="Remove item">×</button></li>`;
+  let h="";
+  [["Core list (every trip)",CORE],["This trip",TRIP]].forEach(([g,cats])=>{
+    let part="";
+    cats.forEach(c=>{
+      const it=L.filter(i=>i.cat===c);if(!it.length)return;
+      part+=`<h3>${c}<small>${it.filter(i=>S.done[i.id]).length}/${it.length}</small></h3><ul>${it.map(li).join("")}</ul>`;
+    });
+    if(part)h+=`<h2>${g}</h2>`+part;
+  });
+  $("list").innerHTML=h;
+
+  const n=L.filter(i=>S.done[i.id]).length,pc=L.length?n/L.length*100:0;
+  $("prog").textContent=`${n} of ${L.length}`;$("pbar").style.width=pc+"%";
+
+  const sum=b=>L.filter(i=>!i.worn&&i.bag===b).reduce((a,i)=>a+i.w,0);
+  const meter=(lab,tot,lim)=>{const left=lim-tot;return `<div class="scale ${left<0?"over":""}"><div class="msg">${lab}</div><div><b>${fmt(tot)}</b> <span class="msg">${left>=0?`of ${fmt(lim)}, ${fmt(left)} to spare`:`over the ${fmt(lim)} limit by ${fmt(-left)}`}</span></div><div class="bar"><i style="width:${Math.min(100,tot/lim*100)}%"></i></div></div>`};
+  $("scale").innerHTML=meter(k?"Carry-on bag":"Cabin bag",(+S.bag||0)+sum("cabin"),7000)+(k?"":meter("Checked suitcase",(+S.suit||0)+sum("checked"),(+S.limit||23)*1000))+`<div class="msg" style="margin-top:10px">Weights are estimates. “Wear it” items aren’t counted.${k?"":" Tap an item’s bag label to move it."}</div>`;
+  $("suitw").classList.toggle("hide",k);$("limw").classList.toggle("hide",k);
+  $("tc").classList.toggle("hide",!k);$("tk").classList.toggle("hide",k);
+  const hc=Object.keys(S.hide).length;
+  $("restore").classList.toggle("hide",!hc);$("restore").textContent=`Restore ${hc} removed ${hc===1?"item":"items"}`;
+}
+
+$("cl").innerHTML=Object.values(DB).map(r=>`<option value="${r.n}">`).join("");
+$("country").value=S.country;$("days").value=S.days;$("climate").value=S.climate;$("month").value=S.month;$("mode").value=S.mode;$("bag").value=S.bag;$("suit").value=S.suit;$("limit").value=S.limit;
+const bind=(id,key,ev,fn)=>$(id).addEventListener(ev,e=>{S[key]=fn?fn(e.target):e.target.value;save();render()});
+bind("country","country","input");bind("days","days","input");bind("climate","climate","change");bind("month","month","change");
+bind("mode","mode","change");bind("bag","bag","input",el=>+el.value||0);bind("suit","suit","input",el=>+el.value||0);bind("limit","limit","input",el=>+el.value||0);
+
+$("list").addEventListener("change",e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  if(e.target.checked)S.done[k]=1;else delete S.done[k];
+  save();render();
+});
+$("list").addEventListener("click",e=>{
+  const m=e.target.dataset.m;
+  if(m){S.move[m]=e.target.dataset.b==="cabin"?"checked":"cabin";save();render();return}
+  const x=e.target.dataset.x;if(!x)return;
+  if(x.startsWith("c_"))S.custom=S.custom.filter(c=>c.id!==x);else S.hide[x]=1;
+  save();render();
+});
+$("addf").addEventListener("submit",e=>{
+  e.preventDefault();
+  const n=$("an").value.trim();if(!n)return;
+  S.custom.push({id:"c_"+Date.now(),name:n,w:+$("ag").value||0});
+  $("an").value="";$("ag").value="";save();render();
+});
+$("untick").addEventListener("click",()=>{if(confirm("Untick every item?")){S.done={};save();render()}});
+$("restore").addEventListener("click",()=>{S.hide={};save();render()});
+render();
+</script>
+</body>
+</html>

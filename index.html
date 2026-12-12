@@ -46,6 +46,7 @@ li button{border:0;background:none;color:var(--mut);font-size:1.2rem;padding:2px
 .add button{background:var(--acc);color:var(--card);text-decoration:none;border-radius:6px;padding:0 14px}
 .tips li{display:block;border:0;padding:4px 0;font-size:.92rem}
 .hide{display:none!important}
+.warn{color:var(--bad)}
 .scale:first-child{margin-top:0}
 li .tag{font-size:.75rem;color:var(--acc);border:1px solid var(--line);border-radius:10px;padding:1px 8px;margin:0;cursor:pointer}
 </style>
@@ -56,8 +57,8 @@ li .tag{font-size:.75rem;color:var(--acc);border:1px solid var(--line);border-ra
 
 <div class="panel">
   <label class="f">Country
-    <input id="country" type="text" list="cl" placeholder="e.g. Japan" autocomplete="off">
-    <datalist id="cl"></datalist>
+    <select id="country"></select>
+    <input id="ctext" class="hide" type="text" placeholder="Type the country" autocomplete="off">
   </label>
   <div class="row">
     <label class="f">Days away <input id="days" type="number" min="1" max="365" inputmode="numeric"></label>
@@ -181,7 +182,7 @@ function build(){
   const d=Math.max(1,Math.floor(+S.days)||1),k=S.mode==="carry",{rec,cl}=resolve();
   const cn=S.country.trim()||"your destination";
   const L=[],add=(id,cat,name,w,o)=>L.push({id,cat,name,w:w||0,...o});
-  const lq=k?" (100 ml or less)":"",u=Math.min(d+1,k?7:12),t=Math.min(Math.max(2,Math.ceil(d*.8)),k?5:10),b=d<=2?1:Math.min(Math.ceil(d/4)+1,k?3:5);
+  const lq=k?" (100 ml or less)":"",u=Math.min(d+1,k?5:12),t=Math.min(Math.max(2,Math.ceil(d*.8)),k?4:10),b=d<=2?1:Math.min(Math.ceil(d/4)+1,k?2:5);
 
   add("passport","Documents & money","Passport (valid 6+ months)",40);
   add("visa","Documents & money",`Visa or entry approval for ${esc(cn)}`);
@@ -253,7 +254,7 @@ function build(){
   add("entry","Destination",`Check ${esc(cn)} entry rules (arrival card, customs limits)`);
   if(cl==="h"||cl==="t")add("vax","Destination",`Check vaccines and health advice for ${esc(cn)}`);
   if(MODEST.includes(S.country.trim().toLowerCase())&&S.country.trim())add("modest","Destination","Scarf or sarong, plus covering clothes for temples, mosques or churches",150);
-  if(d>=8){add("wash","Destination","Travel laundry detergent sheets and a clothesline",40);add("laundry","Destination","Plan laundry stops (hotel service or laundromat)")}
+  if(d>=(k?5:8)){add("wash","Destination","Travel laundry detergent sheets and a clothesline",40);add("laundry","Destination","Plan laundry stops (hotel service or laundromat)")}
   if(d>=15)add("stay","Destination",`Check maximum stay and visa length for ${esc(cn)}`);
 
   add("ci","Before you leave","Check in online and save boarding passes");
@@ -300,19 +301,33 @@ function render(){
   const n=L.filter(i=>S.done[i.id]).length,pc=L.length?n/L.length*100:0;
   $("prog").textContent=`${n} of ${L.length}`;$("pbar").style.width=pc+"%";
 
-  const sum=b=>L.filter(i=>!i.worn&&i.bag===b).reduce((a,i)=>a+i.w,0);
-  const meter=(lab,tot,lim)=>{const left=lim-tot;return `<div class="scale ${left<0?"over":""}"><div class="msg">${lab}</div><div><b>${fmt(tot)}</b> <span class="msg">${left>=0?`of ${fmt(lim)}, ${fmt(left)} to spare`:`over the ${fmt(lim)} limit by ${fmt(-left)}`}</span></div><div class="bar"><i style="width:${Math.min(100,tot/lim*100)}%"></i></div></div>`};
-  $("scale").innerHTML=meter(k?"Carry-on bag":"Cabin bag",(+S.bag||0)+sum("cabin"),7000)+(k?"":meter("Checked suitcase",(+S.suit||0)+sum("checked"),(+S.limit||23)*1000))+`<div class="msg" style="margin-top:10px">Weights are estimates. “Wear it” items aren’t counted.${k?"":" Tap an item’s bag label to move it."}</div>`;
+  const sum=(b,c)=>L.filter(i=>!i.worn&&i.bag===b&&(!c||S.done[i.id])).reduce((a,i)=>a+i.w,0);
+  const meter=(lab,base,lim,b)=>{
+    const tot=base+sum(b,1),plan=base+sum(b),pl=lim-plan;
+    return `<div class="scale ${tot>lim?"over":""}"><div class="msg">${lab}</div><div><b>${fmt(tot)}</b> <span class="msg">packed, limit ${fmt(lim)}</span></div><div class="bar"><i style="width:${Math.min(100,tot/lim*100)}%"></i></div><div class="msg ${pl<0?"warn":""}" style="margin-top:4px">Full list: ${fmt(plan)}${pl>=0?`, ${fmt(pl)} to spare`:`, ${fmt(-pl)} over. Remove items${k?"":" or move some to the other bag"}`}</div></div>`};
+  $("scale").innerHTML=meter(k?"Carry-on bag":"Cabin bag",+S.bag||0,7000,"cabin")+(k?"":meter("Checked suitcase",+S.suit||0,(+S.limit||23)*1000,"checked"))+`<div class="msg" style="margin-top:10px">Weights are estimates. Only ticked items count as packed. “Wear it” items aren’t counted.${k?"":" Tap an item’s bag label to move it."}</div>`;
   $("suitw").classList.toggle("hide",k);$("limw").classList.toggle("hide",k);
   $("tc").classList.toggle("hide",!k);$("tk").classList.toggle("hide",k);
   const hc=Object.keys(S.hide).length;
   $("restore").classList.toggle("hide",!hc);$("restore").textContent=`Restore ${hc} removed ${hc===1?"item":"items"}`;
 }
 
-$("cl").innerHTML=Object.values(DB).map(r=>`<option value="${r.n}">`).join("");
-$("country").value=S.country;$("days").value=S.days;$("climate").value=S.climate;$("month").value=S.month;$("mode").value=S.mode;$("bag").value=S.bag;$("suit").value=S.suit;$("limit").value=S.limit;
+const HIDE=new Set(["UK","USA","UAE","Czechia","England","Scotland"]);
+const LIST=Object.values(DB).filter(r=>!HIDE.has(r.n)).map(r=>r.n).sort();
+$("country").innerHTML='<option value="">Choose a country…</option>'+LIST.map(n=>`<option>${n}</option>`).join("")+'<option value="__other">Other (type it)…</option>';
+const hit=LIST.find(n=>n.toLowerCase()===S.country.trim().toLowerCase());
+if(hit)S.country=hit;
+$("country").value=hit||(S.country.trim()?"__other":"");
+$("ctext").classList.toggle("hide",$("country").value!=="__other");$("ctext").value=hit?"":S.country;
+$("country").addEventListener("change",e=>{
+  const v=e.target.value,o=v==="__other";
+  S.country=o?$("ctext").value:v;
+  $("ctext").classList.toggle("hide",!o);if(o)$("ctext").focus();
+  save();render();
+});
+$("ctext").addEventListener("input",e=>{S.country=e.target.value;save();render()});$("days").value=S.days;$("climate").value=S.climate;$("month").value=S.month;$("mode").value=S.mode;$("bag").value=S.bag;$("suit").value=S.suit;$("limit").value=S.limit;
 const bind=(id,key,ev,fn)=>$(id).addEventListener(ev,e=>{S[key]=fn?fn(e.target):e.target.value;save();render()});
-bind("country","country","input");bind("days","days","input");bind("climate","climate","change");bind("month","month","change");
+bind("days","days","input");bind("climate","climate","change");bind("month","month","change");
 bind("mode","mode","change");bind("bag","bag","input",el=>+el.value||0);bind("suit","suit","input",el=>+el.value||0);bind("limit","limit","input",el=>+el.value||0);
 
 $("list").addEventListener("change",e=>{
